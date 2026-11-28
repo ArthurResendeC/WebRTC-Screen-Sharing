@@ -18,7 +18,7 @@ export default defineRailway(ctx => {
   // Keep the platform default ON_FAILURE unset. CLI 5.44 serializes it as null, so spelling it out
   // causes a perpetual false diff.
   const reshare = service('ReShare', {
-    source: github('ArthurResendeC/screensharing'),
+    source: github('ArthurResendeC/WebRTC-Screen-Sharing'),
     build: { builder: 'RAILPACK', buildCommand: 'bun run build' },
     // O mesmo comando do script `start`, sem o `bun run` em volta: ele ficaria residente
     // ao lado do servidor só para esperá-lo (README.md, "Memória do servidor").
@@ -29,7 +29,7 @@ export default defineRailway(ctx => {
     deploy: {
       restartPolicyMaxRetries: 3,
       // Serverless: sleeps when idle and wakes on the next request.
-      sleepApplication: true,
+      sleepApplication: false,
     },
     env: {
       PORT: '3000',

@@ -89,6 +89,12 @@ As Configurações permitem preferir Automático, VP8, VP9, H.264 ou AV1 no pró
 
 Em mesh, o custo de vídeo fica principalmente na máquina de quem transmite. Quatro espectadores podem exigir até cerca de 60 Mbps de upload mais áudio e overhead, além de múltiplos encoders. Railway recebe apenas mensagens pequenas de signaling e os arquivos do frontend.
 
+## Memória do servidor
+
+Em produção o servidor roda com `BUN_JSC_useJIT=0` (IaC da Railway e `deploy/Dockerfile`): o JavaScriptCore só interpreta, sem JIT. O processo retém ~40 % menos memória (≈10 MB em vez de ≈17 MB com carga). Em troca, cada mensagem de signaling leva alguns microssegundos a mais, uma diferença irrelevante no volume de uma sala. Para voltar ao JIT, remova a variável e reinicie.
+
+O start é `bun --cwd dist index.js`, o comando do script `start` sem o `bun run` em volta, que ficaria residente ao lado do servidor só para esperá-lo. Ao mexer no deploy, meça a memória do container (`memory.current` do cgroup, que é o que a Railway cobra), não o RSS. Cerca de 74 MB dela são as páginas do executável do Bun e não mudam.
+
 ## TURN
 
 O STUN público configurado é adequado para desenvolvimento, mas não atravessa todas as combinações de NAT, CGNAT, firewall ou bloqueio de UDP. TURN passa a ser necessário para conectividade confiável entre redes diferentes porque retransmite mídia quando o caminho direto falha.
@@ -129,7 +135,7 @@ custa US$0,05/GB com 1.000 GB/mês grátis. Testes do modo Cloudflare:
 
 ## Deploy na Railway
 
-A infraestrutura está em `.railway/railway.ts` e usa um único serviço `web`, uma réplica, health check `/health`, build `bun run build` e start `bun run start`. Consulte [.railway/README.md](.railway/README.md) para o procedimento de migração e deploy pela CLI.
+A infraestrutura está em `.railway/railway.ts` e usa um único serviço `web`, uma réplica, health check `/health`, build `bun run build` e start `bun --cwd dist index.js` (o script `start` sem o `bun run` em volta), com `BUN_JSC_useJIT=0` (veja [Memória do servidor](#memória-do-servidor)). Consulte [.railway/README.md](.railway/README.md) para o procedimento de migração e deploy pela CLI.
 
 Defina `ROOM_TOKEN_SECRET` com pelo menos 32 caracteres aleatórios e preserve o valor entre deploys. Trocar ou perder esse segredo invalida todos os convites existentes. Em desenvolvimento, quando a variável não existe, é usado apenas um valor local fixo e inseguro.
 

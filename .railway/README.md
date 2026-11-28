@@ -39,9 +39,9 @@ curl -fsS https://reshare.arthur-resende.com.br/health
 
 ## Configuração
 
-| Serviço   | Build           | Start           | Porta                 | Health check |
-| --------- | --------------- | --------------- | --------------------- | ------------ |
-| `ReShare` | `bun run build` | `bun run start` | `$PORT` (3000 na IaC) | `/health`    |
+| Serviço   | Build           | Start                     | Porta                 | Health check |
+| --------- | --------------- | ------------------------- | --------------------- | ------------ |
+| `ReShare` | `bun run build` | `bun --cwd dist index.js` | `$PORT` (3000 na IaC) | `/health`    |
 
 Railpack detecta `bun.lock` e o `packageManager` fixado no `package.json`. A Railway termina TLS; Bun recebe HTTP/WS internamente e o navegador usa HTTPS/WSS na mesma origem.
 

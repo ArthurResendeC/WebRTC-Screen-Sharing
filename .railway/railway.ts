@@ -20,7 +20,9 @@ export default defineRailway(ctx => {
   const reshare = service('ReShare', {
     source: github('ArthurResendeC/screensharing'),
     build: { builder: 'RAILPACK', buildCommand: 'bun run build' },
-    start: 'bun run start',
+    // O mesmo comando do script `start`, sem o `bun run` em volta: ele ficaria residente
+    // ao lado do servidor só para esperá-lo (README.md, "Memória do servidor").
+    start: 'bun --cwd dist index.js',
     healthcheck: '/health',
     healthcheckTimeout: 60,
     replicas: 1,
@@ -36,6 +38,10 @@ export default defineRailway(ctx => {
       // Camada de mídia. Comece em 'webrtc'; troque para 'cloudflare' quando o
       // app Cloudflare Realtime estiver validado. Rollback = voltar e reiniciar.
       MEDIA_PROVIDER: 'webrtc',
+      // Só o interpretador do JavaScriptCore, sem JIT: o servidor segura ~40 % menos memória
+      // e cada mensagem de signaling leva microssegundos a mais (README.md, "Memória do
+      // servidor"). Rollback = remover a variável e reiniciar.
+      BUN_JSC_useJIT: '0',
       // Segredos definidos fora da IaC (`railway variables set ... --service ReShare`);
       // `preserve()` impede que o apply os apague. CLOUDFLARE_REALTIME_APP_ID e
       // CLOUDFLARE_REALTIME_APP_SECRET seguem o mesmo caminho quando MEDIA_PROVIDER=cloudflare.

@@ -481,7 +481,6 @@ export class SignalingHub {
           : sending || receiving;
     if (!authorized) return;
     const { targetPeerId: _target, ...payload } = message;
-    void _target;
     this.send(target, { ...payload, peerId: client.id });
   }
 

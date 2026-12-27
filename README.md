@@ -4,7 +4,7 @@ Aplicação privada para até **dez participantes**. Cada pessoa pode transmitir
 
 ## Stack e arquitetura
 
-- Bun 1.4, React 19, TypeScript e CSS.
+- Bun 1.5, React 19, TypeScript e CSS.
 - A sala é composta por componentes React separados para navegação, participantes, palco e modais; o controlador de sessão mantém signaling, captura e ciclo de vida WebRTC fora da camada visual.
 - Um único `Bun.serve()` atende `/`, `/room/:roomId`, `/health`, `/config.json` e o WebSocket `/signaling`.
 - Zod valida todas as mensagens nos dois lados.

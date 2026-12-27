@@ -4,14 +4,14 @@
 # NÃO fica na raiz do repositório de propósito: lá, o Railway trocaria o Railpack
 # (que já funciona) por este Dockerfile. Build a partir da raiz:
 #   docker build -f deploy/Dockerfile -t reshare-api .
-FROM oven/bun:1.4.2 AS build
+FROM oven/bun:1.5.0 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1.4.2-slim AS runtime
+FROM oven/bun:1.5.0-slim AS runtime
 WORKDIR /app
 # Sem JIT o servidor segura ~40 % menos memória; o signaling fica alguns microssegundos
 # mais lento por mensagem (README.md, "Memória do servidor").
